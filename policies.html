@@ -21,7 +21,7 @@ h1{font-size:44px;line-height:1.05;margin:44px 0 18px;font-stretch:84%}h2{font-s
 /* Without this script the whole page is shown, one part after another */
 const S=[...document.querySelectorAll('section[data-tab]')],A=[...document.querySelectorAll('.tabs a')];
 document.querySelectorAll('mark').forEach(m=>{if(!m.textContent.includes('['))m.replaceWith(...m.childNodes)});
-const left=new Set([...document.querySelectorAll('mark')].map(m=>m.textContent));if(left.size){const t=document.getElementById('todo');t.hidden=false;t.textContent='Draft. The company named here is not registered yet, or some details are missing. Please do not register or pay until this notice has gone.'}
+const left=new Set([...document.querySelectorAll('mark')].map(m=>m.textContent));if(left.size){const t=document.getElementById('todo');t.hidden=false;t.textContent='Trial version. The company is not registered yet, and some details are missing. Please take part only if you have been invited. The trial is free, so do not pay anyone.'}
 function open_(){const h=decodeURIComponent(location.hash.slice(1))||'terms',e=document.getElementById(h),s=S.find(x=>x.dataset.tab===h)||(e&&e.closest('section'))||S.find(x=>x.dataset.tab==='terms');S.forEach(x=>x.classList.toggle('hid',x!==s));A.forEach(a=>a.hash==='#'+s.dataset.tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.title='Verolect: '+s.dataset.tab;if(e&&s.dataset.tab!==h)e.scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',open_);open_();
 </script></body></html>
