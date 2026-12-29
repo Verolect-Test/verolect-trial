@@ -867,7 +867,7 @@ function getHtml(r){const m=r.mailTo;return`<section class="get"><h2>Get your re
 function wireGet(r){
   const n=$('#pdfs'),both=v=>{$('#pdf').disabled=v;$('#em').disabled=v||!(r.mailTo&&r.mailTo.to)},ready=async t=>{both(true);n.className='msg2';n.textContent=t;await new Promise(f=>setTimeout(f,50))};
   $('#pdf').onclick=async()=>{await ready('Preparing the PDF…');
-    try{const f=await makePdf(r),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=`Verolect_Report_${String(r.roll).trim().replace(/[^\p{L}\p{M}\p{N}.-]+/gu,'-')}_${new Date(new Date(r.date).getTime()+198e5).toISOString().slice(0,10)}.pdf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);n.textContent='The PDF has been downloaded.'}
+    try{const f=await makePdf(r),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=`Verolect_Report_${String(r.roll).trim().replace(/[^\p{L}\p{M}\p{N}.-]+/gu,'-')}_${new Date(new Date(r.date).getTime()+198e5).toISOString().slice(0,10).split('-').reverse().join('-')}.pdf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);n.textContent='The PDF has been downloaded.'}
     catch(e){console.error(e);n.textContent='The PDF could not be made on this device. Use Print and choose Save as PDF.'}both(false)};
   $('#em').onclick=async()=>{await ready('Preparing the PDF…');let f;
     try{f=await makePdf(r,.7)}catch(e){console.error(e);n.textContent='The PDF could not be made on this device. Please try another phone or computer.';return both(false)}
