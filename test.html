@@ -1217,7 +1217,7 @@ function result(r){
   let no=0;const H=t=>`<h2 class="rn"><i>${++no}</i><span>${t}</span></h2>`,Z=inShort(r),own=r.cefr?r.cefr.step-1:-1;
   app.innerHTML=`<section class="rh"><div>${r.institution?`<p class="ri">${esc(r.institution)}${known(r.department)?`, ${esc(r.department)}`:''}</p>`:''}<h1>Performance report</h1><p class="rw">${esc(r.name)}</p>${r.cefr?`<p class="rb"><b>${r.cefr.band}</b><span>${r.score} of 600 points<br>give or take ${r.margin}</span></p><p>A person at ${r.cefr.band} ${CAN[r.cefr.band]}.${r.cefr.low!==r.cefr.high?` The true level is likely to lie between ${r.cefr.low} and ${r.cefr.high}.`:''}</p>`:`<p class="rb"><b>${r.score}</b><span>of 600 points<br>give or take ${r.margin}</span></p>`}</div>${bubble(own)}</section>
   <table class="info"><tr><th>Roll number</th><td>${esc(r.roll)}</td><th>Class or course</th><td>${esc(r.programme||'-')}</td></tr><tr><th>Student token</th><td>${esc(r.token||'-')}</td><th>Report number</th><td>${r.number}</td></tr><tr><th>Date</th><td>${when(r.date)}</td><th>Time used</th><td>${r.minutes} minutes</td></tr></table>
-  ${getHtml(r)}
+  ${getHtml()}
   ${H('Your result in short')}<div class="flow f3">${front(r).map(([a,b,c],i)=>`<section><h3>${a}</h3><b${i?'':' class="n lo"'}>${esc(b)}</b><p>${esc(c)}</p></section>`).join('')}</div><div class="story">${story(r).map(([a,b])=>`<section><h3>${a}</h3><p>${esc(b)}</p></section>`).join('')}</div>${r.asked<r.total?`<p>The test ended after ${r.asked} of ${r.total} questions. The rest count as incorrect in the total.</p>`:''}
   ${r.cefr?`${H('Scores and corresponding CEFR levels')}<div class="scroll"><table class="cl"><tr><th>Level</th><th>Score</th><th>Kind of user</th><th>What a person at this level can do</th></tr>${BAND.map(([b,v,u],i)=>`<tr${i===own?' class="on"':''}><td><i>${b}</i></td><td>${v}</td><td>${u}</td><td>A person at ${b} ${CAN[b]}.${i===own?'<br><b>This is your level in the questions.</b>':''}</td></tr>`).join('')}</table></div><p class="meta">${BANDNOTE}</p>`:''}
   ${H('Your scores')}<div class="scroll"><table class="sc"><tr><th>Part of the test</th><th>Correct</th><th>Score</th><th>${r.cefr?'CEFR level':'Level'}</th><th>Likely range</th></tr>${scoreRows(r).map(x=>`<tr>${x.map((y,i)=>`<td>${i&&i!==3?esc(y):`<b>${esc(y)}</b>`}</td>`).join('')}</tr>`).join('')}</table></div><p class="meta">${SCORENOTE}</p>
@@ -1245,18 +1245,12 @@ function result(r){
   wireGet(r);
   scrollTo(0,0);
 }
-/* ---------- two ways to get the report ---------- */
-function getHtml(r){const m=r.mailTo;return`<section class="get"><h2>Get your report</h2><div class="row"><button id="em"${m&&m.to?'':' disabled'}>Email My Report</button><button id="pdf" class="dk">Download My Report</button></div><p class="msg2" id="pdfs" role="status"></p><p class="meta">${m&&m.to?`The e-mail goes to ${esc(m.to)}, ${m.parent?'the address of your parent or guardian':'the address you registered'}.`:m?`No e-mail address is registered for ${m.parent?'your parent or guardian':'you'}, so please download the report.`:'Reports are not sent by e-mail now. Please download the report.'}</p></section>`}
+/* ---------- the report as a PDF. It is only downloaded: the one e-mail says that it is ready ---------- */
+const getHtml=()=>'<section class="get"><h2>Get your report</h2><p>Download the report as a PDF on this computer or phone. You can open it here again at any time with your token and PIN.</p><div class="row"><button id="pdf">Download My Report</button></div><p class="msg2" id="pdfs" role="status"></p></section>';
 function wireGet(r){
-  const n=$('#pdfs'),both=v=>{$('#pdf').disabled=v;$('#em').disabled=v||!(r.mailTo&&r.mailTo.to)},ready=async t=>{both(true);n.className='msg2';n.textContent=t;await new Promise(f=>setTimeout(f,50))};
-  $('#pdf').onclick=async()=>{await ready('Preparing the PDF…');
+  const n=$('#pdfs'),b=$('#pdf');b.onclick=async()=>{b.disabled=true;n.textContent='Preparing the PDF…';await new Promise(f=>setTimeout(f,50));
     try{const f=await makePdf(r),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=`Verolect_Report_${String(r.roll).trim().replace(/[^\p{L}\p{M}\p{N}.-]+/gu,'-')}_${new Date(new Date(r.date).getTime()+198e5).toISOString().slice(0,10).split('-').reverse().join('-')}.pdf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);n.textContent='The PDF has been downloaded.'}
-    catch(e){console.error(e);n.textContent='The PDF could not be made on this device. Use Print and choose Save as PDF.'}both(false)};
-  $('#em').onclick=async()=>{await ready('Preparing the PDF…');let f;
-    try{f=await makePdf(r,.7)}catch(e){console.error(e);n.textContent='The PDF could not be made on this device. Please try another phone or computer.';return both(false)}
-    try{n.textContent='Sending. A slow connection can take a minute. Please keep this page open.';const pdf=await new Promise((ok,no)=>{const q=new FileReader();q.onload=()=>ok(q.result.split(',')[1]);q.onerror=no;q.readAsDataURL(f)}),x=await call({action:'mail',attempt:r.attempt,once:r.once=r.once||crypto.randomUUID(),pdf});
-      if(x.ok){r.once='';n.className='msg2 good';n.textContent=`Your report has been sent to ${x.to}. If it does not arrive in a few minutes, look in the spam folder.`}else n.textContent=x.message||'The e-mail could not be sent. Please download your report.'}
-    catch(e){console.error(e);n.textContent='The e-mail could not be sent. Please download your report.'}both(false)};
+    catch(e){console.error(e);n.textContent='The PDF could not be made on this device. Use Print and choose Save as PDF.'}b.disabled=false};
 }
 /* ---------- PDF maker: draws each A4 page, so that names in every Indian script look right. No outside program is used ---------- */
 let QUALITY=.86;
