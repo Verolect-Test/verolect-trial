@@ -179,7 +179,7 @@ const after={'test-time'(){const A=[['12 to 14',60,60,30],['15 to 17',80,80,35],
 levels(){$('#six').innerHTML=LV.map((l,i)=>`<button style="--i:${i}">${l}</button>`).join('');const set=i=>{all('#six button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('#sixt').textContent=D.home[LV[i]]};all('#six button').forEach((b,i)=>b.onclick=()=>set(i));set(3)},
 'levels-goals'(){need($('#sel2'),$('#need2'),'Class 10');$('#sel2c').value='Class 10'},'corporates-request'(){$('#formhere').append(Zc);openRequest()},'students-sample'(){$('#sheet2').innerHTML=sheet}};
 const Zc=$('#corporate-request'),H=$('.head');addEventListener('scroll',()=>{const y=scrollY;if(y>150)H.classList.add('small');else if(y<60)H.classList.remove('small')},{passive:true});
-const next=(k,p,s)=>{const i=p.s.indexOf(s)+1,n=M.findIndex(m=>m[0]===k)+1;if(i<p.s.length)return`<a class="nx" href="${link(k,p.s[i][0])}">Next <b>${p.s[i][1]}</b></a>`;return n<M.length?`<a class="nx" href="#${M[n][0]}">Next <b>${P[M[n][0]].t}</b></a>`:''};
+const next=(k,p,s)=>{const i=p.s.indexOf(s)+1,n=M.findIndex(m=>m[0]===k)+1;if(i<p.s.length&&s[4].includes(`href="${link(k,p.s[i][0])}"`))return'';if(i<p.s.length)return`<a class="nx" href="${link(k,p.s[i][0])}">Next <b>${p.s[i][1]}</b></a>`;return n<M.length?`<a class="nx" href="#${M[n][0]}">Next <b>${P[M[n][0]].t}</b></a>`:''};
 $('#skip').onclick=e=>{e.preventDefault();const t=$('#page').hidden?$('#home'):$('#page');t.tabIndex=-1;t.focus()};
 /* The menu opens a page at its top. Every other link names a part, and stops at the heading of that part.
    Pictures and letters that arrive late can move the heading, so the place is set again unless the visitor has already moved */
